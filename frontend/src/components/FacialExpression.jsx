@@ -1,7 +1,13 @@
-import React, { useEffect, useRef } from "react";
+import React, {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import * as faceapi from "face-api.js";
+import axios from "axios";
 
-export default function FacialExpression() {
+const FacialExpression = forwardRef(({ setSongs }, ref) => {
   const videoRef = useRef();
 
   const loadModels = async () => {
@@ -33,22 +39,33 @@ export default function FacialExpression() {
           _expression = expression;
         }
       }
-      console.log(_expression);
+
+      axios
+        .get(`http://localhost:3000/songs?mood=${_expression}`)
+        .then((res) => {
+          setSongs(res.data.songs);
+        });
     } else {
       console.log("no face detected");
     }
   }
+
+  useImperativeHandle(ref, () => ({
+    detectMood,
+  }));
 
   useEffect(() => {
     loadModels().then(() => startVideo());
   }, []);
 
   return (
-    <div className="flex items-center">
-      <video ref={videoRef} autoPlay muted />;
-      <button onClick={() => detectMood()} className="px-4 py-2 bg-gray-500">
-        detect expresstion
-      </button>
-    </div>
+    <video
+      className="w-full h-full rounded-xl object-cover"
+      ref={videoRef}
+      autoPlay
+      muted
+    />
   );
-}
+});
+
+export default FacialExpression;

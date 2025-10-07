@@ -1,10 +1,11 @@
-import React from "react";
-import FacialExpression from "./components/FacialExpression";
+import Nav from "./components/Nav";
+import MoodDetection from "./components/MoodDetection";
 
 const App = () => {
   return (
     <div>
-      App
+      <Nav />
+      <MoodDetection />
     </div>
   );
 };
